@@ -387,6 +387,13 @@ function melee_retreat_distance_at(pos)
         if not enemy:is_ranged(true)
                 and not enemy:is_stationary()
                 and enemy:has_path_to_melee_player() then
+            -- Enemies with reach (gnolls with spears and halberds) hit us
+            -- from two squares away on every step back, so close in and
+            -- fight instead. Test games died this way repeatedly.
+            if enemy:reach_range() > 1 then
+                return const.inf_dist
+            end
+
             melee_enemies = melee_enemies + 1
         end
     end
