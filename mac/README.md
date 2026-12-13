@@ -85,6 +85,13 @@ Further changes go beyond the version port:
 - Never takes off armour or jewellery that its best equipment set still
   wants. With two identical body armours it used to take one off to drop it,
   then put it straight back on, forever.
+- Upstream bug fix: the path search's cache tested an undefined variable,
+  so it never worked and the search could take minutes in open caves (the
+  bot appeared frozen). One-line fix.
+- Recognises 0.35's -Move status ("immotile") and waits it out instead of
+  trying to walk, which froze the game clock.
+- Bouncing between two levels for over 1000 turns counts as stuck, so a
+  planner loop ends the game instead of running forever.
 
 ## How well it plays
 

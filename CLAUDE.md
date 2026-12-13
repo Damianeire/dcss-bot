@@ -68,6 +68,13 @@ the crawl `contrib/lua` submodule; no other submodules are needed for the consol
 - When the bot answers a prompt wrongly or not at all, the prompt text lives in the
   crawl source (`yesno(`, `confirm_prompt(`); handle it in `c_answer_prompt` in
   `qw/source/io.lua`.
+- For an infinite Lua loop (STALL with crawl at 100% CPU), clua has no `debug`
+  library, so no traceback. Build a test-only binary with it: add
+  `{LUA_DBLIBNAME, luaopen_debug},` to `lua_core_libs` in `clua.cc`, build, copy to
+  `crawl-luadebug`, restore the normal binary and source. Then patch the generated
+  `qw/qw.lua` (not the source) to set `debug.sethook(qw.update_coroutine, f, "",
+  1000000)` before the resume in `run_qw`, where `f` errors with
+  `debug.traceback()` after a few hundred calls. That found the distance-map hang.
 - Lua API reference: the `l-*.cc` files in `work/crawl/crawl-ref/source/`. When
   something qw calls is missing, search crawl history for its replacement
   (`git log -S'name' -- crawl-ref/source/l-*.cc` in a blobless clone).
@@ -79,7 +86,8 @@ single-value stats; `monster:range()` instead of `has_known_ranged_attack()`;
 `item.is_identified`; split gear/consumable inventory (52 gear slots, consumables at
 inv index 52+, letters overlap between the two); `item.drop()` refuses equipped
 items; renamed mutations ("renounce potions/scrolls"); "Really equip" prompts; quit
-confirms with the word "quit". See commit 2 and `mac/README.md` for the full list.
+confirms with the word "quit"; the -Move status (`you.status("immotile")`). See
+commit 2 and `mac/README.md` for the full list.
 
 ## Mac package details
 
