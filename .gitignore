@@ -1,0 +1,5 @@
+work/
+dist/
+qw/qw.lua
+qw/qw-test.rc
+qw/*.persist
