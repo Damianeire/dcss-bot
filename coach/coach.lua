@@ -368,6 +368,15 @@ end
 
 -- Never let a coach bug break the game: report once and switch off.
 function C.safe_tick()
+    -- Say once per session that the coach is running, so a working install
+    -- is visible even before anything goes wrong.
+    if not C.announced and C.mode ~= "off" then
+        C.announced = true
+        crawl.mpr("<lightgreen>COACH: watching ("
+            .. (C.mode == "notes" and "notes only" or "warnings + notes")
+            .. ", danger below " .. math.floor(C.low_hp * 100)
+            .. "% HP).</lightgreen>")
+    end
     local ok, err = pcall(C.tick)
     if not ok then
         C.disabled = true
