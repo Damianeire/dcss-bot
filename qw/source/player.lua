@@ -517,7 +517,13 @@ function unable_to_move()
     return turn_memo("unable_to_move",
         function()
             local form = you.transform()
-            return form == "tree" or form == "fungus" and qw.danger_in_los
+            -- DCSS 0.35: the -Move status ("immotile") and a charging fortress
+            -- blast stop all walking; moves then fail without taking a turn
+            -- and the game clock froze (seed 1103).
+            return form == "tree"
+                or form == "fungus" and qw.danger_in_los
+                or you.status("immotile")
+                or you.status("fortress blast charging")
         end)
 end
 
