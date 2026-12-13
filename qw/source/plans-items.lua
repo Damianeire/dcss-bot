@@ -611,9 +611,14 @@ function plan_drop_items()
         if want_drop_item(item) and not qw.undroppable[item.name()] then
             -- DCSS 0.35: item.drop() refuses equipped items, so take them
             -- off first and drop them on a later turn.
+            -- dcss-bot: never take off an item the best equipment set still
+            -- wants, or the upgrade plan puts it straight back on and the two
+            -- plans loop forever (seen with two identical body armours).
             if item.equipped then
                 local slot = equip_slot(item)
-                if slot ~= "weapon" and unequip_item(item, slot) then
+                if slot ~= "weapon"
+                        and not item_in_equip_set(item, best_equip_set())
+                        and unequip_item(item, slot) then
                     return true
                 end
             else
