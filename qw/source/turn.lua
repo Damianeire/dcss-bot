@@ -137,6 +137,30 @@ function turn_update()
         transp_zone = 0
         qw.stuck_turns = 0
 
+        -- dcss-bot: the goal planner can ping-pong between two levels for
+        -- thousands of turns (seen on Lair:2/Lair:3 with an auto-exclusion
+        -- around a culicivora). Changing level resets stuck_turns, so that
+        -- loop never reached QUIT_TURNS. Treat sustained level bouncing as
+        -- being stuck.
+        local now = you.turns()
+        qw.level_change_turns = qw.level_change_turns or {}
+        table.insert(qw.level_change_turns, now)
+        while qw.level_change_turns[1] < now - 500 do
+            table.remove(qw.level_change_turns, 1)
+        end
+        if #qw.level_change_turns >= 30 then
+            if not qw.level_bounce_start then
+                qw.level_bounce_start = now
+                say("LEVEL BOUNCING between " .. tostring(previous_where)
+                    .. " and " .. where)
+            elseif qw.quit_turns
+                    and now - qw.level_bounce_start > qw.quit_turns then
+                qw.stuck_turns = qw.quit_turns + 1
+            end
+        else
+            qw.level_bounce_start = nil
+        end
+
         if at_branch_end("Vaults") and not vaults_end_entry_turn then
             vaults_end_entry_turn = qw.turn_count
         elseif where == "Tomb:2" and not tomb2_entry_turn then
