@@ -946,13 +946,9 @@ function plan_special_purification()
         return use_purification()
     end
 
-    local str, mstr = you.strength()
-    local int, mint = you.intelligence()
-    local dex, mdex = you.dexterity()
-    if str < mstr
-            and (str < mstr - 5 or str < 3)
-                or int < mint and int < 3
-                or dex < mdex and (dex < mdex - 8 or dex < 3) then
+    -- DCSS 0.35: stat drain no longer exists; stats return a single value.
+    if you.strength() < 3 or you.intelligence() < 3
+            or you.dexterity() < 3 then
         return use_purification()
     end
 
@@ -960,7 +956,7 @@ function plan_special_purification()
 end
 
 function can_dig_to(pos)
-    local positions = spells.path("Dig", pos.x, pos.y, false)
+    local positions = view.beam_path(pos.x, pos.y, 0, 0, 2, true)
     local hit_grate = false
     for i, coords in ipairs(positions) do
         local dpos = { x = coords[1], y = coords[2] }

@@ -637,7 +637,19 @@ function update_move_destination()
     end
 
     local clear = false
-    if qw.move_reason == "goal" and qw.want_goal_update then
+    if qw.move_destination_start
+            and you.turns() - qw.move_destination_start
+                > const.move_destination_max_turns then
+        if not qw.bad_destinations then
+            qw.bad_destinations = {}
+        end
+        qw.bad_destinations[hash_position(qw.move_destination)]
+            = you.turns() + const.bad_destination_turns
+        qw.move_destination_start = nil
+        say("GIVING UP on destination "
+            .. cell_string_from_map_position(qw.move_destination))
+        clear = true
+    elseif qw.move_reason == "goal" and qw.want_goal_update then
         clear = true
     elseif qw.move_reason == "monster" and have_target() then
         clear = true
@@ -693,7 +705,30 @@ function move_to(pos, cloud_waiting)
     return true
 end
 
+-- Guard against oscillating forever towards a destination that can't be
+-- reached in practice: after this many turns on one destination, give up on
+-- it for a while.
+const.move_destination_max_turns = 150
+const.bad_destination_turns = 1000
+
+function destination_is_bad(dest)
+    if not qw.bad_destinations then
+        qw.bad_destinations = {}
+    end
+    local until_turn = qw.bad_destinations[hash_position(dest)]
+    return until_turn and you.turns() < until_turn
+end
+
 function move_towards_destination(pos, dest, reason)
+    if destination_is_bad(dest) then
+        return false
+    end
+
+    if not qw.move_destination
+            or not positions_equal(qw.move_destination, dest) then
+        qw.move_destination_start = you.turns()
+    end
+
     if move_to(pos) then
         qw.move_destination = dest
         qw.move_reason = reason

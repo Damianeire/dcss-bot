@@ -27,8 +27,8 @@ function player_has_line_of_fire(target_pos, attack_id)
         return false
     end
 
-    local positions = spells.path(attack.test_spell, target_pos.x,
-        target_pos.y, 0, 0, false)
+    local positions = view.beam_path(target_pos.x,
+        target_pos.y, 0, 0, 1, false)
     for i, coords in ipairs(positions) do
         local pos = { x = coords[1], y = coords[2] }
         local hit_target = positions_equal(pos, target_pos)

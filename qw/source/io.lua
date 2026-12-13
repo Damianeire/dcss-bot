@@ -37,6 +37,9 @@ function c_answer_prompt(prompt)
                 or prompt:find("disrobing")
                 or prompt:find("equipping")) then
         return false
+    elseif prompt:find("Spend multiple turns changing equipment") then
+        -- qw only changes gear when it has already judged the position safe.
+        return true
     elseif prompt:find("Have to go through") then
         return true
     elseif prompt:find("transient mutations") then
@@ -47,6 +50,8 @@ function c_answer_prompt(prompt)
                 or prompt:find("wield")
                 or prompt:find("wear")
                 or prompt:find("put on")
+                -- DCSS 0.35 uses generic equip/unequip verbs for warnings.
+                or prompt:find("equip")
                 or prompt:find("read")
                 or prompt:find("drink")
                 or prompt:find("quaff")

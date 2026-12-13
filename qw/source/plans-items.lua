@@ -116,7 +116,7 @@ function can_receive_okawaru_weapon()
     return not c_persist.okawaru_weapon_gifted
         and you.god() == "Okawaru"
         and you.piety_rank() >= 6
-        and contains_string_in("Receive Weapon", you.abilities())
+        and have_usable_ability("Receive Weapon")
         and can_invoke()
 end
 
@@ -124,7 +124,7 @@ function can_receive_okawaru_armour()
     return not c_persist.okawaru_armour_gifted
         and you.god() == "Okawaru"
         and you.piety_rank() >= 6
-        and contains_string_in("Receive Armour", you.abilities())
+        and have_usable_ability("Receive Armour")
         and can_invoke()
 end
 
@@ -135,7 +135,7 @@ end
 function can_invent_gizmo()
     return not c_persist.invented_gizmo
         and you.xl() >= 14
-        and contains_string_in("Invent Gizmo", you.abilities())
+        and have_usable_ability("Invent Gizmo")
 end
 
 function plan_move_for_acquirement()
@@ -356,8 +356,8 @@ function want_cure_mutations()
     return base_mutation("inhibited regeneration") > 0
             and you.race() ~= "Ghoul"
         or base_mutation("teleportitis") > 0
-        or base_mutation("inability to drink after injury") > 0
-        or base_mutation("inability to read after injury") > 0
+        or base_mutation("renounce potions") > 0
+        or base_mutation("renounce scrolls") > 0
         or base_mutation("deformed body") > 0
             and you.race() ~= "Naga"
             and you.race() ~= "Armataur"
@@ -603,11 +603,29 @@ function plan_drop_items()
         return false
     end
 
+    if not qw.undroppable then
+        qw.undroppable = {}
+    end
+
     for item in inventory_iter() do
-        if want_drop_item(item) then
-            say("DROPPING " .. item.name() .. ".")
-            magic("d" .. item_letter(item) .. "\r")
-            return true
+        if want_drop_item(item) and not qw.undroppable[item.name()] then
+            -- DCSS 0.35: item.drop() refuses equipped items, so take them
+            -- off first and drop them on a later turn.
+            if item.equipped then
+                local slot = equip_slot(item)
+                if slot ~= "weapon" and unequip_item(item, slot) then
+                    return true
+                end
+            else
+                say("DROPPING " .. item.name() .. ".")
+                -- DCSS 0.35 splits gear and consumables into separate
+                -- drop-menu tabs, so drop through the Lua API rather than
+                -- menu keys.
+                if item.drop() then
+                    return true
+                end
+                qw.undroppable[item.name()] = true
+            end
         end
     end
 
@@ -618,7 +636,7 @@ function quaff_unided_potion(min_quantity)
     for it in inventory_iter() do
         if it.class(true) == "potion"
                 and (not min_quantity or it.quantity >= min_quantity)
-                and not it.fully_identified then
+                and not it.is_identified then
             drink_potion(it)
             return true
         end
@@ -636,7 +654,7 @@ end
 
 function read_unided_scroll()
     for item in inventory_iter() do
-        if item.class(true) == "scroll" and not item.fully_identified then
+        if item.class(true) == "scroll" and not item.is_identified then
             read_scroll(item, ".Y")
             return true
         end
@@ -844,7 +862,7 @@ function get_unidentified_item()
     local id_item
     for item in inventory_iter() do
         if item.class(true) == "potion"
-                and not item.fully_identified
+                and not item.is_identified
                 -- Prefer identifying potions over scrolls and prefer
                 -- identifying smaller stacks.
                 and (not id_item
@@ -852,7 +870,7 @@ function get_unidentified_item()
                     or item.quantity < id_item.quantity) then
             id_item = item
         elseif item.class(true) == "scroll"
-                and not item.fully_identified
+                and not item.is_identified
                 and (not id_item or id_item.class(true) ~= "potion")
                 and (not id_item or item.quantity < id_item.quantity) then
             id_item = item

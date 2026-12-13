@@ -401,7 +401,7 @@ function can_berserk()
         and you.race() ~= "Formicid"
         and not you.mesmerised()
         and not you.status("afraid")
-        and not you.transform() == "lich"
+        and you.transform() ~= "lich"
         and not you.status("on berserk cooldown")
         and you.god() == "Trog"
         and you.piety_rank() >= 1
@@ -466,7 +466,14 @@ function player_move_delay()
 end
 
 function base_mutation(str)
-    return you.mutation(str) - you.temp_mutation(str)
+    -- Mutations get renamed or removed between DCSS versions; treat an
+    -- unknown name as "don't have it" rather than crashing.
+    local ok, perm = pcall(you.mutation, str)
+    if not ok then
+        return 0
+    end
+    local ok2, temp = pcall(you.temp_mutation, str)
+    return perm - (ok2 and temp or 0)
 end
 
 function drain_level()
@@ -630,9 +637,9 @@ function want_to_be_surrounded()
 end
 
 function max_strength()
-    return select(2, you.strength())
+    return you.strength()
 end
 
 function max_dexterity()
-    return select(2, you.dexterity())
+    return you.dexterity()
 end

@@ -132,7 +132,7 @@ skill_focus = false
 autoinscribe += slay:mikee
 flush.failure = false
 char_set = ascii
-cset = cloud:xa4
+# cset = cloud:xa4  (invalid in 0.35)
 cset = item_orb:0
 use_fake_player_cursor = true
 equip_unequip = true
@@ -202,9 +202,13 @@ autopickup_exceptions =
 # Tab just takes a single action (for testing).
 : SINGLE_STEP = false
 
+# Stop the bot when a plan fails to act (useful for debugging). When false,
+# the failing plan is skipped for 50 turns and the bot keeps playing.
+: PANIC_ON_PLAN_FAILURE = false
+
 # Enable to allow death in Wizard mode.
 : WIZMODE_DEATH = false
 
 # See README.md for details on using make-qw.sh to either set up a qw.lua file
 # or include the lua from the line below.
-# include = qw.lua
+include = qw.lua

@@ -175,8 +175,8 @@ function assess_ranged_position(attack, target_pos, second_pos)
         return
     end
 
-    local positions = spells.path(attack.test_spell, target_pos.x,
-        target_pos.y, 0, 0, false)
+    local positions = view.beam_path(target_pos.x,
+        target_pos.y, 0, 0, 1, false)
     local result = { attack = attack, pos = target_pos, positions = {} }
     local past_target, at_target_result
     for i, coords in ipairs(positions) do
@@ -702,7 +702,7 @@ function rated_attack_average_damage(mons, attack, duration_level)
                 and you.xl() < 18
                 and mons:is_real_hydra() then
             local value = hydra_weapon_value(item)
-            damage = damage * math.pow(2, value)
+            damage = damage * 2 ^ value
         end
 
         total_damage = total_damage + damage * mons:weapon_accuracy(item)
@@ -715,7 +715,7 @@ function evoked_attack_average_damage(mons, attack)
     local item = attack.items[1]
     local damage = item.evoke_damage
     damage = damage:gsub(".-(%d+)d(%d+).*", "%1 %2")
-    local dice, size = unpack(split(damage, " "))
+    local dice, size = table.unpack(split(damage, " "))
     damage = dice * (1 + size) / 2
 
     local res_prop = const.monster_resist_props[attack.resist]

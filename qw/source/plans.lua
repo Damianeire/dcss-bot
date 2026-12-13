@@ -1,8 +1,24 @@
 ------------------
 -- The common plan functions and the overall turn plan.
 
+-- DCSS 0.35: you.ability_table()/you.abilities() were replaced by
+-- you.ability_info(), which returns { {name, usable, hotkey}, ... } or nil.
+function ability_entries()
+    return you.ability_info() or {}
+end
+
+function have_usable_ability(substring)
+    for _, abil in ipairs(ability_entries()) do
+        if abil[2] and abil[1]:find(substring, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
 function use_ability(name, extra, mute)
-    for letter, abil in pairs(you.ability_table()) do
+    for _, entry in ipairs(ability_entries()) do
+        local abil, letter = entry[1], entry[3]
         if abil == name then
             -- Want to make sure we don't get a skill selection screen if we
             -- were training Dodging.
@@ -50,7 +66,7 @@ end
 function plan_quit()
     if goal_status == "Quit" then
         c_persist.last_completed_goal = goal_status
-        magic(control('q') .. "yes\r")
+        magic(control('q') .. "quit\r")
         return true
     end
 
@@ -77,7 +93,15 @@ function cascade(plans)
                 error("No plan function for " .. plandata[2])
             end
 
-            if qw.restart_cascade
+            if not qw.plan_suppressed then
+                qw.plan_suppressed = {}
+            end
+            local suppressed = qw.plan_suppressed[plandata[2]]
+                and you.turns() < qw.plan_suppressed[plandata[2]]
+
+            if suppressed then
+                -- Skip plans that recently failed to act; see below.
+            elseif qw.restart_cascade
                     or you.turns() ~= plan_turns[plan]
                     or plan_result[plan] == nil then
                 local result = plan()
@@ -103,7 +127,16 @@ function cascade(plans)
                 end
             elseif plan_turns[plan] and plan_result[plan] == true then
                 if not plandata[2]:find("^try") then
-                    panic(plandata[2] .. " failed despite returning true.")
+                    if PANIC_ON_PLAN_FAILURE then
+                        panic(plandata[2] .. " failed despite returning true.")
+                    else
+                        -- Keep playing: log it and skip this plan for a while
+                        -- so a broken action can't stall the bot forever.
+                        crawl.mpr("<lightred>" .. plandata[2]
+                            .. " failed despite returning true;"
+                            .. " skipping it for 50 turns.</lightred>")
+                        qw.plan_suppressed[plandata[2]] = you.turns() + 50
+                    end
                 end
 
                 local fail_count = c_persist.plan_fail_count[plandata[2]]
