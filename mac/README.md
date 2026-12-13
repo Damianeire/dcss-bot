@@ -41,6 +41,7 @@ It uses your own settings and saves.
 | `combo = GrBe.handaxe` | Species, background and weapon. qw does best with GrFi, GrBe, MiFi, MiBe. |
 | `: GOD_LIST = {...}` | Gods it may worship. Trog and Okawaru suit it best. |
 | `: AUTO_START = false` | Set to true to start the bot automatically with each game. |
+| `: MELEE_RETREAT = true` | When several melee enemies can reach it, step back to a corridor or doorway so fewer can attack at once. Set to false for upstream behaviour. |
 
 ## What was changed for 0.35
 
@@ -62,7 +63,7 @@ qw upstream supports DCSS 0.32. The 0.35 changes:
   equipment ...?" prompts.
 - Removed an rc glyph line (`cset = cloud:xa4`) that 0.35 rejects.
 
-Two further changes go beyond the version port:
+Further changes go beyond the version port:
 
 - Upstream bug fix: `can_berserk()` contained `not you.transform() == "lich"`,
   which Lua reads as `(not x) == "lich"`, always false. qw never used Trog's
@@ -76,6 +77,14 @@ Two further changes go beyond the version port:
   for 60,000 turns until Zot's clock drained it.
 - Quitting a hopeless game now types "quit", which 0.35 requires instead of
   "yes".
+- Melee characters retreat to chokepoints. Upstream qw only looked for a
+  better position with a ranged weapon; with `: MELEE_RETREAT = true` it
+  also does so in melee when two or more enemies can reach it, using the
+  same search (fewest attackers, nearest, no monsters in the way) and the
+  same limit on how far it will walk for the gain.
+- Never takes off armour or jewellery that its best equipment set still
+  wants. With two identical body armours it used to take one off to drop it,
+  then put it straight back on, forever.
 
 ## How well it plays
 

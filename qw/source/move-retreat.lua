@@ -372,9 +372,64 @@ function will_fight_extreme_threat()
     return result.dist == 0 or best_move_towards(result.map_pos)
 end
 
-function retreat_distance_at(pos)
-    if not qw.danger_in_los or not using_ranged_weapon() then
+-- dcss-bot: upstream qw only retreats with ranged weapons. A melee character
+-- facing several enemies that can all reach it does better at a position
+-- where only one or two can attack at once (a corridor or doorway), so we
+-- look for one, using the same search and distance cutoff as the ranged
+-- retreat.
+function melee_retreat_distance_at(pos)
+    if not qw.melee_retreat or want_to_be_surrounded() then
         return const.inf_dist
+    end
+
+    local melee_enemies = 0
+    for _, enemy in ipairs(qw.enemy_list) do
+        if not enemy:is_ranged(true)
+                and not enemy:is_stationary()
+                and enemy:has_path_to_melee_player() then
+            melee_enemies = melee_enemies + 1
+        end
+    end
+    if melee_enemies < 2 then
+        return const.inf_dist
+    end
+
+    local enemies = assess_enemies()
+    local adjusted_threat = enemies.threat - enemies.ranged_threat / 2
+    if adjusted_threat < moderate_threat_level() / 2 then
+        if debug_channel("retreat") then
+            dsay("No melee retreat needed for low adjusted threat of "
+                .. tostring(adjusted_threat))
+        end
+
+        return const.inf_dist
+    end
+
+    local result = best_retreat_position(2)
+    if not result then
+        return const.inf_dist
+    end
+
+    local map_pos = position_sum(qw.map_pos, pos)
+    if positions_equal(map_pos, result.map_pos) then
+        return 0
+    end
+
+    local move = best_move_towards(result.map_pos, map_pos)
+    if move then
+        return move.dist + 1
+    end
+
+    return const.inf_dist
+end
+
+function retreat_distance_at(pos)
+    if not qw.danger_in_los then
+        return const.inf_dist
+    end
+
+    if not using_ranged_weapon() then
+        return melee_retreat_distance_at(pos)
     end
 
     local map_pos = position_sum(qw.map_pos, pos)

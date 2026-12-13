@@ -66,6 +66,10 @@ combo = GrBe.handaxe
 # Use a shield at all cost. Only applies to characters using a melee weapon.
 : SHIELD_CRAZY = true
 
+# Melee characters step back to a corridor or doorway when several
+# enemies could otherwise surround them (dcss-bot addition).
+: MELEE_RETREAT = true
+
 # Do second lair rune branch before depths.
 : EARLY_SECOND_RUNE = true
 

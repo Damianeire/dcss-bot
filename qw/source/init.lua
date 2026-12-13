@@ -93,6 +93,8 @@ function initialize_rc_variables()
     qw.rune_preference = RUNE_PREFERENCE
 
     qw.shield_crazy = SHIELD_CRAZY and you.race() ~= "Coglin"
+    -- dcss-bot: melee characters retreat to chokepoints when outnumbered.
+    qw.melee_retreat = MELEE_RETREAT ~= false
     qw.full_inventory_panic = FULL_INVENTORY_PANIC
 end
 
