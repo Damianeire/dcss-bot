@@ -754,7 +754,10 @@ function distance_map_search_from(search, pos, current)
     end
 
     local cache_result = search.cache[pos.x][pos.y]
-    if cache ~= nil then
+    -- dcss-bot: upstream tested the undefined global `cache` here, so the
+    -- cache was never used and the search could explore every downhill path
+    -- on the distance map, exponential in open areas (a hang on seed 926).
+    if cache_result ~= nil then
         if debug_channel("move-all") then
             dsay("Returning cached result for search")
         end
