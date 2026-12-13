@@ -9,6 +9,7 @@ Nothing here connects to the online servers, which ban bots.
 |---|---|
 | `qw/` | The [qw](https://github.com/crawl/qw) bot, ported from DCSS 0.32 to **0.35**. First commit is upstream as imported; the port is the second commit. |
 | `mac/` | Launcher and notes for watching qw in the macOS Tiles app. |
+| `coach/` | In-game coach for your own play: warnings plus a reviewable record in the morgue Notes. See [coach/README.md](coach/README.md). |
 | `tools/` | Headless build, test and packaging scripts (Linux). |
 
 The full list of port changes is in [mac/README.md](mac/README.md#what-was-changed-for-035).
@@ -44,6 +45,10 @@ tools/summarise.py 100 130      # level, place, turns and killer per game
 tools/build-mac.sh              # dist/dcss-qw-mac.zip
 ```
 
+```bash
+tools/build-coach.sh            # dist/coach.rc
+```
+
 Each game ends as `ended` (death or quit), `LUA_ERROR`, `STALL` (game clock frozen for two
 minutes) or `TIMEOUT`. Logs and the last screen go to `work/runs/`; morgue files to
 `work/crawl/crawl-ref/source/morgue/`. Games are deterministic per seed, so a problem
@@ -56,6 +61,6 @@ reaching level 17 in the Lair branches. No Lua errors or stalls in the last 18-g
 
 ## Next
 
-- An in-game coach for human play: flags risky moments (low HP with several enemies in
-  view and an unused escape item, and so on) and logs them for review.
-- Reviews of the owner's own morgue files.
+- Use the coach in real games and review the morgue files it annotates.
+- Tune the coach's thresholds and add checks based on what the reviews show
+  (for example fighting in the open, unexplored retreat routes, skill spread).

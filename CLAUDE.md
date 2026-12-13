@@ -90,13 +90,21 @@ confirms with the word "quit". See commit 2 and `mac/README.md` for the full lis
   the owner's. `morgue_dir` in an rc does **not** expand `~`, hence the `-morgue` flag.
 - The package has never been run on a real Mac by Claude; only the owner can confirm it.
 
-## Coaching (planned)
+## Coaching
 
-The owner's longer-term aim is to improve his own play. The plan is an in-game Lua
-coach that flags risky moments as he plays and logs them, plus reviews of his own
-morgue files (on his Mac, under
-`~/Library/Application Support/Dungeon Crawl Stone Soup/`, morgue subfolder). That work needs his files, so it is best done in a session
-running on his Mac.
+`coach/coach.lua` runs in the owner's own games via `include = coach.rc` at the end of
+his `init.txt` (`~/Library/Application Support/Dungeon Crawl Stone Soup/`). It must:
+
+- run within the default 16 MB clua limit (no `-lua-max-memory` in normal play);
+- never break the game (everything runs under `pcall`; on error it disables itself);
+- chain onto any existing `ready()` rather than replace it;
+- keep on-screen messages short and only list identified items.
+
+Everything it flags goes to the Notes (`COACH ...` lines) with a ten-turn follow-up, so
+the owner's morgue files (`.../Dungeon Crawl Stone Soup/morgue/`) are the review material.
+Test changes two ways: alongside qw (add `include = <abs path>/dist/coach.rc` to a test
+rc after `include = qw.lua`), and standalone with a minimal rc and default memory,
+driving the game with tmux keys. Check the morgue Notes and that no `Lua error` appears.
 
 ## Commits
 
